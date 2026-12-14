@@ -1118,3 +1118,22 @@ fieldset.field { margin: 0; padding: 0; border: 0; min-width: 0; }
   .js .reveal { opacity: 1; transform: none; }
   .bubble { display: none; }
 }
+
+/* ---------- Coordonnées des pôles, avantages ---------- */
+.btn--sm { padding: .6em 1.05em; font-size: .88rem; }
+.btn--sm .ico { width: 1.05em; height: 1.05em; }
+.info-card__btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.info-card__list { display: grid; gap: 6px; margin: 2px 0 0; }
+.info-card__list div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
+.info-card__list dt { min-width: 104px; font-size: .78rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.info-card__list dd { margin: 0; font-weight: 600; color: var(--ink); }
+.footer__contact small { display: block; font-size: .72rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #8ea4bd; }
+.perks { display: flex; flex-wrap: wrap; gap: 10px; margin: 22px 0 0; padding: 0; list-style: none; }
+.perks li {
+  display: inline-flex; align-items: center; gap: .55em; padding: .5em 1em .5em .7em; border-radius: 999px;
+  background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .16); color: #fff;
+  font-family: var(--font-head); font-size: .9rem; font-weight: 700;
+}
+.perks .ico { width: 1.2em; height: 1.2em; color: var(--accent-light); }
+.perks a { color: inherit; }
+.perks a:hover { text-decoration: underline; }

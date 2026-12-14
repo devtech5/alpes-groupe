@@ -10,21 +10,33 @@
   var onlyDigits = function (s) { return String(s || "").replace(/\D/g, ""); };
 
   /* ---------- 1. Coordonnées (depuis config.js) ---------- */
-  function waUrl(message) {
-    var num = onlyDigits(C.whatsapp);
-    return "https://wa.me/" + num + (message ? "?text=" + encodeURIComponent(message) : "");
+  // Un élément peut viser un pôle précis avec data-pole="tapis-clean" ;
+  // sinon, téléphone et WhatsApp suivent le pôle de la page (<body data-pole>),
+  // et à défaut les coordonnées générales du groupe.
+  var POLES = C.poles || {};
+  var PAGE_POLE = document.body.getAttribute("data-pole") || "";
+  function poleValue(pole, key) { return POLES[pole] && POLES[pole][key]; }
+  function pick(el, key) {
+    var host = el.closest("[data-pole]");
+    var own = host && host !== document.body ? host.getAttribute("data-pole") : "";
+    if (own && poleValue(own, key)) return poleValue(own, key);
+    if ((key === "telephone" || key === "whatsapp") && poleValue(PAGE_POLE, key)) return poleValue(PAGE_POLE, key);
+    return C[key];
+  }
+  function waUrl(number, message) {
+    return "https://wa.me/" + onlyDigits(number || C.whatsapp) + (message ? "?text=" + encodeURIComponent(message) : "");
   }
 
   $$("[data-c]").forEach(function (el) {
-    var key = el.getAttribute("data-c");
-    if (C[key]) el.textContent = C[key];
+    var val = pick(el, el.getAttribute("data-c"));
+    if (val) el.textContent = val;
   });
 
   $$("[data-link]").forEach(function (a) {
     var type = a.getAttribute("data-link");
-    if (type === "tel" && C.telephone) a.href = "tel:+" + onlyDigits(C.telephone);
+    if (type === "tel" && pick(a, "telephone")) a.href = "tel:+" + onlyDigits(pick(a, "telephone"));
     if (type === "mail" && C.email) a.href = "mailto:" + C.email;
-    if (type === "wa" && C.whatsapp) a.href = waUrl(a.getAttribute("data-msg"));
+    if (type === "wa" && pick(a, "whatsapp")) a.href = waUrl(pick(a, "whatsapp"), a.getAttribute("data-msg"));
     if (type === "fb-groupe" && C.facebookGroupe) a.href = C.facebookGroupe;
     if (type === "fb-tapis" && C.facebookTapisClean) a.href = C.facebookTapisClean;
     if (type === "fb-ag" && C.facebookAgNettoyage) a.href = C.facebookAgNettoyage;
@@ -242,11 +254,19 @@
       return ok;
     }
 
+    // Correspondance entre le choix du formulaire et les pôles de config.js
+    var POLE_KEYS = { "Tapis Clean": "tapis-clean", "AG Nettoyage": "ag-nettoyage", "Fin de chantier": "fin-de-chantier" };
+    function formWhatsapp() {
+      var pole = $("input[name='pole']:checked", form);
+      return (pole && poleValue(POLE_KEYS[pole.value], "whatsapp")) || C.whatsapp;
+    }
+
     function buildMessage() {
       var v = function (id) { var el = $(id, form); return el ? el.value.trim() : ""; };
       var pole = $("input[name='pole']:checked", form);
+      var greet = pole && POLE_KEYS[pole.value] && pole.value !== "Fin de chantier" ? pole.value : "ALPES GROUP";
       var lines = [
-        "Bonjour ALPES GROUP, je souhaite obtenir un devis.",
+        "Bonjour " + greet + ", je souhaite obtenir un devis.",
         "",
         "• Nom : " + v("#f-nom"),
         "• Téléphone : " + v("#f-tel")
@@ -295,7 +315,7 @@
         showStatus("Votre demande est prête dans votre messagerie : il ne vous reste plus qu'à l'envoyer à " + (C.email || "notre adresse") + ". Rien ne s'ouvre ?",
           false, { href: mail, label: "Ouvrir ma messagerie" });
       } else {
-        var url = waUrl(msg);
+        var url = waUrl(formWhatsapp(), msg);
         try { window.open(url, "_blank", "noopener"); } catch (err) { /* idem */ }
         showStatus("Votre demande est prête dans WhatsApp : il ne vous reste plus qu'à l'envoyer. Rien ne s'ouvre ?",
           false, { href: url, label: "Ouvrir WhatsApp" });
