@@ -136,10 +136,18 @@
       "AG Nettoyage": [
         "Nettoyage de bureaux",
         "Nettoyage de domicile / villa",
-        "Nettoyage après chantier",
         "Nettoyage de vitres",
         "Grand ménage / remise en état",
         "Contrat d'entretien régulier",
+        "Autre demande"
+      ],
+      "Fin de chantier": [
+        "Nettoyage de fin de chantier",
+        "Évacuation des gravats et déchets",
+        "Décapage et nettoyage des sols",
+        "Vitres et menuiseries (traces de peinture, ciment)",
+        "Remise en état avant livraison",
+        "Nettoyage après rénovation",
         "Autre demande"
       ],
       "Autre domaine": [
@@ -162,7 +170,7 @@
       ph.value = "";
       ph.textContent = pole ? (pole === "Autre domaine" ? "Choisissez un domaine" : "Choisissez une prestation") : "Choisissez d'abord un pôle";
       select.appendChild(ph);
-      var groups = pole === "Les deux pôles" ? ["Tapis Clean", "AG Nettoyage"] : (SERVICES[pole] ? [pole] : []);
+      var groups = pole === "Plusieurs pôles" ? ["Tapis Clean", "AG Nettoyage", "Fin de chantier"] : (SERVICES[pole] ? [pole] : []);
       groups.forEach(function (g) {
         var parent = select;
         if (groups.length > 1) {
@@ -188,9 +196,16 @@
       });
     });
 
-    // Pré-sélection via l'URL : contact.html?pole=tapis-clean | ag-nettoyage
+    // Pré-sélection via l'URL : contact.html?pole=tapis-clean | ag-nettoyage | fin-de-chantier | plusieurs | autre
     var param = new URLSearchParams(window.location.search).get("pole");
-    var map = { "tapis-clean": "Tapis Clean", "ag-nettoyage": "AG Nettoyage", "les-deux": "Les deux pôles", "autre": "Autre domaine" };
+    var map = {
+      "tapis-clean": "Tapis Clean",
+      "ag-nettoyage": "AG Nettoyage",
+      "fin-de-chantier": "Fin de chantier",
+      "plusieurs": "Plusieurs pôles",
+      "les-deux": "Plusieurs pôles",
+      "autre": "Autre domaine"
+    };
     var pre = map[param];
     if (pre) {
       var radio = $("input[name='pole'][value='" + pre + "']", form);
