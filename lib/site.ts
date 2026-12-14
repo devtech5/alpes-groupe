@@ -19,7 +19,7 @@ export type Pole = {
 export const SITE = {
   nom: "ALPES GROUP",
   /** Adresse publique du site (sans « / » final) : utilisée pour les balises de partage et le plan du site. */
-  url: (process.env.SITE_URL || "https://alpes-group.com").replace(/\/$/, ""),
+  url: (process.env.SITE_URL || "https://alpes-groupe.com").replace(/\/$/, ""),
   email: "ak.services710@gmail.com",
   adresse: "Abidjan, Côte d'Ivoire",
   horaires: "Ouvert 7j/7",

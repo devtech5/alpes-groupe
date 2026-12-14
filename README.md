@@ -37,6 +37,7 @@ npm install        # une seule fois
 npm run dev        # développement sur http://localhost:3000
 npm run build      # compilation : le site prêt à publier est dans out/
 npm run preview    # aperçu local du dossier out/
+npm start          # sert le dossier out/ (hébergement Node.js)
 ```
 
 ## Structure
@@ -81,13 +82,30 @@ Couleurs : bleu roi `#2c4ba6` et or `#c9a24c` pour le groupe (d'après le logo),
 
 ### Hostinger (hébergement retenu)
 
+**Déploiement depuis GitHub (recommandé)** : dans hPanel, déployer depuis le dépôt `devtech5/alpes-groupe` avec ces réglages :
+
+| Réglage | Valeur |
+| --- | --- |
+| Préréglage de framework | Next.js |
+| Version de Node | 22.x (ou 20.x) |
+| Répertoire root | `./` |
+| Commande de compilation | `npm run build` |
+| Gestionnaire de paquets | npm |
+| Répertoire de sortie | `out` |
+| Variable d'environnement | `SITE_URL=https://alpes-groupe.com` |
+
+Si Hostinger lance le site comme application Node.js, `npm start` sert le dossier `out/` (port fourni par la variable `PORT`).
+
+**Dépôt manuel des fichiers** :
+
+
 1. Récupérer le site compilé, au choix :
    - sur GitHub : onglet **Actions** → dernière exécution de « Compilation du site » → **Artifacts** → `site-alpes-group` (archive zip) ;
    - ou en local : `npm run build`, puis le contenu du dossier `out/`.
 2. Dans hPanel → **Gestionnaire de fichiers** (ou par FTP), vider `public_html` puis y déposer **le contenu** du dossier (et non le dossier lui-même) : `index.html`, `_next/`, `groupe/`, `contact/`… ainsi que le fichier caché **`.htaccess`** (page 404, compression, cache).
 3. Dans hPanel → **Sécurité → SSL**, activer le certificat gratuit et l'option « Forcer HTTPS ».
 
-L'adresse publique utilisée dans les balises de partage et le plan du site est `https://alpes-group.com` (réglage `SITE_URL`). Pour un autre domaine : `SITE_URL=https://mon-domaine.com npm run build`.
+L'adresse publique utilisée dans les balises de partage et le plan du site est `https://alpes-groupe.com` (réglage `SITE_URL`). Pour un autre domaine : `SITE_URL=https://mon-domaine.com npm run build`.
 
 ### Autres hébergeurs
 

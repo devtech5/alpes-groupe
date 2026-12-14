@@ -6,13 +6,15 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "preview": "npx --yes serve@14 out",
+    "start": "serve out --no-clipboard --listen ${PORT:-3000}",
+    "preview": "serve out --no-clipboard",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "next": "16.5.1",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "serve": "14.2.8"
   },
   "devDependencies": {
     "@types/node": "22.20.8",
