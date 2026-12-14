@@ -53,10 +53,17 @@ export const POLES: Record<PoleKey, Pole> = {
 
 export const isPole = (v: string | null | undefined): v is PoleKey => !!v && v in POLES;
 
+/** Page à partir de son chemin : « /tapis-clean/ » ou « tapis-clean.html » → "tapis-clean", accueil → "". */
+export function pageFromPath(pathname: string | null): string {
+  const seg = (pathname || "").split("/").filter(Boolean).pop() || "";
+  const page = seg.replace(/\.html$/, "");
+  return page === "index" ? "" : page;
+}
+
 /** Pôle de la page à partir de son chemin (« /tapis-clean/ » → "tapis-clean"). */
 export function poleFromPath(pathname: string | null): PoleKey | undefined {
-  const seg = (pathname || "").split("/").filter(Boolean).pop();
-  return isPole(seg) ? seg : undefined;
+  const page = pageFromPath(pathname);
+  return isPole(page) ? page : undefined;
 }
 
 const digits = (s: string | undefined) => (s || "").replace(/\D/g, "");

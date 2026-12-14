@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { IMG } from "@/lib/images";
-import { POLES, SITE, poleFromPath, telHref, type PoleKey } from "@/lib/site";
+import { POLES, SITE, pageFromPath, poleFromPath, telHref, type PoleKey } from "@/lib/site";
 
 const POLE_LINKS = [
   { href: "/tapis-clean/", img: IMG.tapisCleanLogo, nom: "Tapis Clean", txt: "Tapis, moquettes, salons et matelas" },
@@ -47,7 +47,8 @@ export function Header() {
   }, []);
   useEffect(() => { document.body.classList.toggle("nav-open", navOpen); }, [navOpen]);
 
-  const active = pathname === "/" ? "home" : pathname.startsWith("/groupe") ? "groupe" : pathname.startsWith("/contact") ? "contact" : pagePole ? "poles" : "";
+  const page = pageFromPath(pathname);
+  const active = page === "" ? "home" : page === "groupe" || page === "contact" ? page : pagePole ? "poles" : "";
   const link = (key: string) => ({
     className: "nav__link" + (active === key ? " is-active" : ""),
     "aria-current": active === key ? ("page" as const) : undefined,
