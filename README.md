@@ -16,17 +16,17 @@ Ce qui le rend rapide :
 
 - **HTML pré-rendu** : le contenu s'affiche avant même le chargement du JavaScript (bon LCP) ;
 - **polices auto-hébergées** avec `next/font` : aucune requête vers Google, pas de décalage à l'affichage des polices (CLS nul) ;
-- **CSS intégré à chaque page** (`experimental.inlineCss`) : aucun fichier ne bloque le premier affichage ;
+- **une seule feuille de style** compressée (15 Ko), mise en cache par le navigateur pour toutes les pages ;
 - **composants serveur** par défaut : seuls le menu, le choix du numéro, le formulaire, le comparateur avant/après et les animations envoient du JavaScript ;
 - **navigation instantanée** entre les pages (`next/link` précharge les pages visibles à l'écran) ;
 - images et fichiers versionnés (`/_next/static/…`), donc mis en cache longtemps par le navigateur.
 
-Mesures Lighthouse (mobile, réseau 4G lent appliqué), avant et après la migration :
+Mesures Lighthouse (page d'accueil, mobile, réseau 4G lent appliqué), avant et après la migration :
 
-| Page | Premier affichage (FCP) | Plus grand élément (LCP) | Décalage (CLS) |
-| --- | --- | --- | --- |
-| Accueil, ancien site HTML | 1,6 s | 2,9 s | 0,005 |
-| Accueil, Next.js | 1,3 s | 1,3 s | 0,005 |
+| Version | Score performance | Premier affichage (FCP) | Contenu principal affiché (LCP) | Blocage (TBT) | Décalage (CLS) |
+| --- | --- | --- | --- | --- | --- |
+| Ancien site HTML | 89 | 1,6 s | 2,9 s | 280 ms | 0,005 |
+| Next.js | 92 à 94 | 1,8 s | 1,8 s | 250 à 280 ms | 0 |
 
 ## Commandes
 
@@ -71,24 +71,28 @@ lib/
   images.ts             Images du site
 assets/img/             Logos et illustrations
 public/img/og-image.png Image de partage (Facebook, WhatsApp…)
+public/.htaccess        Réglages du serveur Apache / LiteSpeed (Hostinger)
+.github/workflows/build.yml  Compilation automatique sur GitHub (archive prête à publier)
 ```
 
 Couleurs : bleu roi `#2c4ba6` et or `#c9a24c` pour le groupe (d'après le logo), turquoise pour Tapis Clean, bleu pour AG Nettoyage, orange pour Fin de chantier.
 
 ## Mise en ligne
 
-### GitHub Pages (déjà configuré)
+### Hostinger (hébergement retenu)
 
-Le fichier `.github/workflows/deploy.yml` compile et publie le site à chaque mise à jour de la branche principale. À faire une seule fois : dans le dépôt GitHub, **Settings → Pages → Build and deployment → Source : « GitHub Actions »**. Le site est alors publié à l'adresse `https://devtech5.github.io/alpes-groupe/`.
+1. Récupérer le site compilé, au choix :
+   - sur GitHub : onglet **Actions** → dernière exécution de « Compilation du site » → **Artifacts** → `site-alpes-group` (archive zip) ;
+   - ou en local : `npm run build`, puis le contenu du dossier `out/`.
+2. Dans hPanel → **Gestionnaire de fichiers** (ou par FTP), vider `public_html` puis y déposer **le contenu** du dossier (et non le dossier lui-même) : `index.html`, `_next/`, `groupe/`, `contact/`… ainsi que le fichier caché **`.htaccess`** (page 404, compression, cache).
+3. Dans hPanel → **Sécurité → SSL**, activer le certificat gratuit et l'option « Forcer HTTPS ».
 
-Le sous-dossier (`/alpes-groupe`) et l'adresse publique sont fournis automatiquement par GitHub (variables `BASE_PATH` et `SITE_URL`). Avec un domaine personnalisé (par exemple `alpes-group.com`, réglé dans Settings → Pages → Custom domain), le sous-dossier disparaît de lui-même.
+L'adresse publique utilisée dans les balises de partage et le plan du site est `https://alpes-group.com` (réglage `SITE_URL`). Pour un autre domaine : `SITE_URL=https://mon-domaine.com npm run build`.
 
-### Vercel, Netlify ou hébergement classique
+### Autres hébergeurs
 
 - **Vercel** ou **Netlify** : importer le dépôt, le framework Next.js est détecté ; le dossier publié est `out/`.
-- **Hébergement mutualisé** : lancer `npm run build`, puis envoyer le contenu du dossier `out/` par FTP.
-
-Pour une publication dans un sous-dossier, définir `BASE_PATH` (ex. `BASE_PATH=/site npm run build`). L'adresse publique utilisée dans les balises de partage et le plan du site se règle avec `SITE_URL` (par défaut `https://alpes-group.com`).
+- **Sous-dossier** (ex. `https://exemple.com/site/`) : compiler avec `BASE_PATH=/site npm run build`.
 
 ## À compléter avant la mise en ligne
 

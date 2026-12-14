@@ -10,8 +10,6 @@ const nextConfig: NextConfig = {
   basePath,
   images: { unoptimized: true },
   poweredByHeader: false,
-  // Feuille de style intégrée à chaque page : aucun fichier CSS ne bloque le premier affichage
-  experimental: { inlineCss: true },
 };
 
 export default nextConfig;

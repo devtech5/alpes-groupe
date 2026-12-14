@@ -1,0 +1,33 @@
+# Compile le site à chaque mise à jour et fournit le dossier prêt à publier
+# (onglet Actions → dernière exécution → « Artifacts » → site-alpes-group).
+# Le contenu de l'archive se dépose tel quel dans public_html sur Hostinger.
+name: Compilation du site
+
+on:
+  push:
+    branches: [claude/vibrant-ride-a5fren, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Compilation (export statique)
+        run: npm run build
+        env:
+          NEXT_TELEMETRY_DISABLED: 1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: site-alpes-group
+          path: out/
+          include-hidden-files: true
+          retention-days: 30
