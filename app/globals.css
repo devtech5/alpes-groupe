@@ -66,8 +66,9 @@
 
   --container: 1200px;
   --ease: cubic-bezier(.2, .7, .2, 1);
-  --font-head: "Montserrat", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-body: "Open Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  /* Polices auto-hébergées par next/font (voir app/layout.tsx) */
+  --font-head: var(--font-montserrat), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-body: var(--font-open-sans), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
 .theme-tapis {
@@ -427,7 +428,7 @@ a.topbar__item:hover { color: #fff; }
 .feature:hover { background: var(--snow); }
 .feature__ico { display: grid; place-items: center; flex: none; width: 50px; height: 50px; border-radius: 15px; background: var(--gold-100); color: var(--gold-600); }
 .feature__ico .ico { width: 24px; height: 24px; }
-.feature h3 { margin: 0 0 .25em; font-size: 1rem; }
+.feature h2, .feature h3 { margin: 0 0 .25em; font-size: 1rem; }
 .feature p { margin: 0; font-size: .88rem; line-height: 1.5; color: var(--muted); }
 
 /* ---------- 8. Hero des pages internes ---------- */
