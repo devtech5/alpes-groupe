@@ -6,6 +6,8 @@ import { ScrollCue } from "@/components/ScrollCue";
 import { Bubbles, Mountains } from "@/components/Decor";
 import { IMG } from "@/lib/images";
 import { pageMeta } from "@/lib/meta";
+import { webPage } from "@/lib/schema";
+import { JsonLd } from "@/components/JsonLd";
 
 export const metadata: Metadata = pageMeta({
   title: "Le groupe — Qui sommes-nous ? | ALPES GROUP",
@@ -16,6 +18,7 @@ export const metadata: Metadata = pageMeta({
 export default function GroupePage() {
   return (
     <main id="contenu">
+      <JsonLd graph={[webPage("/groupe/", "Qui sommes-nous ? — ALPES GROUP")]} />
       {/* ============ EN-TÊTE DE PAGE ============ */}
       <section className="page-hero" aria-labelledby="page-title">
         <Bubbles />

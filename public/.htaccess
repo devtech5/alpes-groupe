@@ -23,3 +23,32 @@ ErrorDocument 404 /404.html
   ExpiresByType image/svg+xml "access plus 1 year"
   ExpiresByType image/png "access plus 1 month"
 </IfModule>
+
+# ---------------------------------------------------------------------------
+# Agents IA : Markdown, llms.txt, en-têtes Link
+# (en hébergement Node.js, next.config.ts fait la même chose)
+# ---------------------------------------------------------------------------
+AddDefaultCharset utf-8
+AddType "text/markdown; charset=utf-8" .md
+AddType "text/plain; charset=utf-8" .txt
+AddType "application/json; charset=utf-8" .json
+
+# Version Markdown d'une page quand le client envoie « Accept: text/markdown »
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{HTTP_ACCEPT} text/markdown [NC]
+  RewriteRule ^(index\.html)?$ index.md [L]
+  RewriteCond %{HTTP_ACCEPT} text/markdown [NC]
+  RewriteRule ^(groupe|tapis-clean|ag-nettoyage|fin-de-chantier|contact|mentions-legales)/?(index\.html)?$ $1.md [L]
+</IfModule>
+
+# En-tête Link (RFC 8288) : version Markdown, llms.txt et carte du serveur MCP
+<IfModule mod_headers.c>
+  SetEnvIf Request_URI "^/(index\.html)?$" MD_ALT=/index.md
+  SetEnvIf Request_URI "^/(groupe|tapis-clean|ag-nettoyage|fin-de-chantier|contact|mentions-legales)/(index\.html)?$" MD_ALT=/$1.md
+  Header always set Link "<%{MD_ALT}e>; rel=\"alternate\"; type=\"text/markdown\", </llms.txt>; rel=\"describedby\"; type=\"text/plain\", </.well-known/mcp/server-card.json>; rel=\"service-desc\"; type=\"application/json\"" env=MD_ALT
+  Header always merge Vary Accept env=MD_ALT
+  <FilesMatch "\.md$">
+    Header always merge Vary Accept
+  </FilesMatch>
+</IfModule>

@@ -31,7 +31,7 @@ export function Footer() {
             <h2>Le groupe</h2>
             <ul className="footer__links">
               <li><Link href="/">Accueil</Link></li>
-              <li><Link href="/groupe/">Qui sommes-nous</Link></li>
+              <li><Link href="/groupe/">À propos (qui sommes-nous)</Link></li>
               <li><Link href="/#domaines">Nos domaines d&apos;activité</Link></li>
               <li><Link href="/groupe/#valeurs">Nos valeurs</Link></li>
               <li><Link href="/#methode">Notre méthode</Link></li>
@@ -69,6 +69,9 @@ export function Footer() {
 
         <div className="footer__bottom">
           <p>© {new Date().getFullYear()} ALPES GROUP · Abidjan, Côte d&apos;Ivoire. Tous droits réservés.</p>
+          <p>
+            <Link href="/groupe/">À propos</Link> · <Link href="/mentions-legales/">Mentions légales</Link> · <Link href="/mentions-legales/#conditions">Conditions d&apos;utilisation</Link> · <Link href="/contact/">Contact</Link>
+          </p>
           <p>
             <Link href="/tapis-clean/">Tapis Clean</Link> · <Link href="/ag-nettoyage/">AG Nettoyage</Link> · <Link href="/fin-de-chantier/">Fin de chantier</Link>
           </p>

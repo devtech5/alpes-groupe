@@ -8,6 +8,19 @@ import { Bubbles, Mountains } from "@/components/Decor";
 import { IMG } from "@/lib/images";
 import { SITE } from "@/lib/site";
 import { pageMeta } from "@/lib/meta";
+import { webPage } from "@/lib/schema";
+import { JsonLd } from "@/components/JsonLd";
+
+const FAQ = [
+  { q: "Le devis est-il gratuit ?", a: "Oui. Contactez-nous par téléphone, WhatsApp ou via le formulaire : nous étudions votre besoin et vous transmettons un devis sans engagement." },
+  { q: "Intervenez-vous chez les particuliers et les entreprises ?", a: "Oui. Tapis Clean, AG Nettoyage et Fin de chantier accompagnent aussi bien les particuliers (maisons, villas, appartements) que les professionnels (bureaux, commerces, résidences, promoteurs)." },
+  { q: "Nettoyez-vous les locaux après des travaux ?", a: "Oui, c'est la mission de notre pôle Fin de chantier : évacuation des gravats, dépoussiérage complet, décapage des sols, nettoyage des vitres et des menuiseries, pour des locaux prêts à être livrés ou habités." },
+  { q: "Quels types de tapis pouvez-vous laver ?", a: "Tapis modernes, orientaux, berbères, shaggy, en laine ou synthétiques, moquettes… Chaque pièce est examinée afin de choisir le traitement le plus adapté à ses fibres et à ses couleurs." },
+  { q: "Combien coûte le lavage d'un tapis ?", a: "Chez Tapis Clean, le lavage de tapis est proposé à 10\u00a0000\u00a0FCFA, avec le ramassage et la livraison gratuits. Pour les moquettes, salons, matelas ou plusieurs pièces, contactez-nous pour un devis adapté." },
+  { q: "Venez-vous chercher le tapis à domicile ?", a: "Oui. Tapis Clean récupère votre tapis chez vous et vous le rapporte propre et sec, gratuitement." },
+  { q: "Combien de temps faut-il pour laver un tapis ?", a: "Le délai dépend de la taille, de la matière et de l'état du tapis, ainsi que du temps de séchage nécessaire. Il vous est précisé au moment du devis." },
+  { q: "Proposez-vous des contrats d'entretien réguliers ?", a: "Oui. AG Nettoyage propose des formules d'entretien quotidiennes, hebdomadaires ou mensuelles, définies selon vos besoins et vos horaires." },
+];
 
 export const metadata: Metadata = pageMeta({
   title: "ALPES GROUP — Services & solutions multiples | Tapis Clean, AG Nettoyage, Fin de chantier",
@@ -15,9 +28,20 @@ export const metadata: Metadata = pageMeta({
   path: "/",
 });
 
+const JSON_LD = [
+  webPage("/", "ALPES GROUP — Services & solutions multiples", { mainEntity: { "@id": `${SITE.url}/#faq` } }),
+  {
+    "@type": "FAQPage",
+    "@id": `${SITE.url}/#faq`,
+    inLanguage: "fr",
+    mainEntity: FAQ.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+  },
+];
+
 export default function Accueil() {
   return (
     <main id="contenu">
+      <JsonLd graph={JSON_LD} />
       {/* ============ HERO ============ */}
       <section className="hero" aria-labelledby="hero-title">
         <Bubbles />
@@ -439,38 +463,12 @@ export default function Accueil() {
             <h2 className="title" id="faq-title">Vous vous <span>posez la question ?</span></h2>
           </div>
           <div className="faq reveal">
-            <details open>
-              <summary>Le devis est-il gratuit ?</summary>
-              <p>Oui. Contactez-nous par téléphone, WhatsApp ou via le formulaire : nous étudions votre besoin et vous transmettons un devis sans engagement.</p>
-            </details>
-            <details>
-              <summary>Intervenez-vous chez les particuliers et les entreprises ?</summary>
-              <p>Oui. Tapis Clean, AG Nettoyage et Fin de chantier accompagnent aussi bien les particuliers (maisons, villas, appartements) que les professionnels (bureaux, commerces, résidences, promoteurs).</p>
-            </details>
-            <details>
-              <summary>Nettoyez-vous les locaux après des travaux ?</summary>
-              <p>Oui, c'est la mission de notre pôle Fin de chantier : évacuation des gravats, dépoussiérage complet, décapage des sols, nettoyage des vitres et des menuiseries, pour des locaux prêts à être livrés ou habités.</p>
-            </details>
-            <details>
-              <summary>Quels types de tapis pouvez-vous laver ?</summary>
-              <p>Tapis modernes, orientaux, berbères, shaggy, en laine ou synthétiques, moquettes… Chaque pièce est examinée afin de choisir le traitement le plus adapté à ses fibres et à ses couleurs.</p>
-            </details>
-            <details>
-              <summary>Combien coûte le lavage d'un tapis ?</summary>
-              <p>Chez Tapis Clean, le lavage de tapis est proposé à 10&nbsp;000&nbsp;FCFA, avec le ramassage et la livraison gratuits. Pour les moquettes, salons, matelas ou plusieurs pièces, contactez-nous pour un devis adapté.</p>
-            </details>
-            <details>
-              <summary>Venez-vous chercher le tapis à domicile ?</summary>
-              <p>Oui. Tapis Clean récupère votre tapis chez vous et vous le rapporte propre et sec, gratuitement.</p>
-            </details>
-            <details>
-              <summary>Combien de temps faut-il pour laver un tapis ?</summary>
-              <p>Le délai dépend de la taille, de la matière et de l'état du tapis, ainsi que du temps de séchage nécessaire. Il vous est précisé au moment du devis.</p>
-            </details>
-            <details>
-              <summary>Proposez-vous des contrats d'entretien réguliers ?</summary>
-              <p>Oui. AG Nettoyage propose des formules d'entretien quotidiennes, hebdomadaires ou mensuelles, définies selon vos besoins et vos horaires.</p>
-            </details>
+            {FAQ.map((f, i) => (
+              <details key={f.q} open={i === 0}>
+                <summary>{f.q}</summary>
+                <p>{f.a}</p>
+              </details>
+            ))}
           </div>
         </div>
       </section>

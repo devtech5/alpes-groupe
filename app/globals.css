@@ -1238,3 +1238,10 @@ fieldset.field { margin: 0; padding: 0; border: 0; min-width: 0; }
 @media (max-width: 900px) {
   .topbar__social { display: none; }
 }
+
+/* ============ MENTIONS LÉGALES ============ */
+.legal{max-width:820px}
+.legal h2{font-size:1.35rem;margin:2rem 0 .6rem}
+.legal h2:first-child{margin-top:0}
+.legal p{margin:0 0 1rem}
+.legal a{text-decoration:underline}

@@ -4,6 +4,9 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { Floating } from "@/components/Floating";
 import { RevealObserver } from "@/components/Reveal";
+import { JsonLd } from "@/components/JsonLd";
+import { WebMcp } from "@/components/WebMcp";
+import { siteGraph } from "@/lib/schema";
 import { SITE } from "@/lib/site";
 import "./globals.css";
 
@@ -42,6 +45,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="fr" className={`${montserrat.variable} ${openSans.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: JS_FLAG }} />
+        <JsonLd graph={siteGraph()} />
       </head>
       <body>
         <Header />
@@ -49,6 +53,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Footer />
         <Floating />
         <RevealObserver />
+        <WebMcp />
       </body>
     </html>
   );
