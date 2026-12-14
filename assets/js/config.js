@@ -17,13 +17,14 @@ window.ALPES_CONFIG = {
   // Adresse e-mail de contact (reçoit aussi les demandes de devis par e-mail)
   email: "contact@example.com", // À REMPLACER
 
-  // Adresse / zone d'intervention
-  adresse: "Abidjan, Côte d'Ivoire", // À CONFIRMER
+  // Adresse / zone d'intervention (indiquée sur la page Facebook du groupe)
+  adresse: "Abidjan, Côte d'Ivoire",
 
-  // Horaires d'ouverture
-  horaires: "Lun – Sam : 8h00 – 18h00", // À CONFIRMER
+  // Horaires (la page Facebook du groupe indique « Toujours ouvert »)
+  horaires: "Ouvert 7j/7",
 
-  // Pages Facebook des pôles
+  // Pages Facebook du groupe et des pôles
+  facebookGroupe: "https://www.facebook.com/profile.php?id=61593900487984",
   facebookTapisClean: "https://www.facebook.com/tapisclean710",
-  facebookAgNettoyage: "https://www.facebook.com/profile.php?id=61594031379506"
+  facebookAgNettoyage: "https://www.facebook.com/profile.php?id=61594031379506" // À CONFIRMER
 };

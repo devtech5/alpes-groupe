@@ -25,6 +25,7 @@
     if (type === "tel" && C.telephone) a.href = "tel:+" + onlyDigits(C.telephone);
     if (type === "mail" && C.email) a.href = "mailto:" + C.email;
     if (type === "wa" && C.whatsapp) a.href = waUrl(a.getAttribute("data-msg"));
+    if (type === "fb-groupe" && C.facebookGroupe) a.href = C.facebookGroupe;
     if (type === "fb-tapis" && C.facebookTapisClean) a.href = C.facebookTapisClean;
     if (type === "fb-ag" && C.facebookAgNettoyage) a.href = C.facebookAgNettoyage;
   });
@@ -140,6 +141,15 @@
         "Grand ménage / remise en état",
         "Contrat d'entretien régulier",
         "Autre demande"
+      ],
+      "Autre domaine": [
+        "Transport",
+        "BTP",
+        "Immobilier",
+        "Informatique",
+        "Commerce",
+        "Agro-pastoral",
+        "Événementiel"
       ]
     };
     var select = $("#f-service", form);
@@ -150,7 +160,7 @@
       select.innerHTML = "";
       var ph = document.createElement("option");
       ph.value = "";
-      ph.textContent = pole ? "Choisissez une prestation" : "Choisissez d'abord un pôle";
+      ph.textContent = pole ? (pole === "Autre domaine" ? "Choisissez un domaine" : "Choisissez une prestation") : "Choisissez d'abord un pôle";
       select.appendChild(ph);
       var groups = pole === "Les deux pôles" ? ["Tapis Clean", "AG Nettoyage"] : (SERVICES[pole] ? [pole] : []);
       groups.forEach(function (g) {
@@ -180,7 +190,7 @@
 
     // Pré-sélection via l'URL : contact.html?pole=tapis-clean | ag-nettoyage
     var param = new URLSearchParams(window.location.search).get("pole");
-    var map = { "tapis-clean": "Tapis Clean", "ag-nettoyage": "AG Nettoyage", "les-deux": "Les deux pôles" };
+    var map = { "tapis-clean": "Tapis Clean", "ag-nettoyage": "AG Nettoyage", "les-deux": "Les deux pôles", "autre": "Autre domaine" };
     var pre = map[param];
     if (pre) {
       var radio = $("input[name='pole'][value='" + pre + "']", form);
@@ -227,7 +237,7 @@
         "• Téléphone : " + v("#f-tel")
       ];
       if (v("#f-email")) lines.push("• E-mail : " + v("#f-email"));
-      lines.push("• Pôle : " + (pole ? pole.value : ""));
+      lines.push("• Pôle / domaine : " + (pole ? pole.value : ""));
       if (v("#f-service")) lines.push("• Prestation : " + v("#f-service"));
       if (v("#f-lieu")) lines.push("• Lieu d'intervention : " + v("#f-lieu"));
       if (v("#f-date")) lines.push("• Date souhaitée : " + v("#f-date"));
