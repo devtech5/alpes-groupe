@@ -137,6 +137,19 @@
 
   $$("[data-year]").forEach(function (el) { el.textContent = new Date().getFullYear(); });
 
+  /* ---------- Bannière plein écran : indicateur « défiler » ---------- */
+  $$(".hero, .page-hero").forEach(function (hero) {
+    var next = hero.nextElementSibling;
+    if (!next) return;
+    var cue = document.createElement("button");
+    cue.type = "button";
+    cue.className = "scroll-cue";
+    cue.setAttribute("aria-label", "Faire défiler vers le contenu");
+    cue.innerHTML = '<span class="scroll-cue__mouse" aria-hidden="true"></span><span class="scroll-cue__txt" aria-hidden="true">Défiler</span>';
+    cue.addEventListener("click", function () { next.scrollIntoView({ behavior: "smooth" }); });
+    hero.appendChild(cue);
+  });
+
   /* ---------- 2. En-tête fixe + retour en haut ---------- */
   var header = $(".header");
   var toTop = $(".to-top");
