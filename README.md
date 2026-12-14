@@ -38,7 +38,7 @@ Couleurs : bleu roi `#2c4ba6` et or `#c9a24c` pour le groupe (d'après le logo),
 1. **Coordonnées** : elles viennent des pages Facebook et se modifient dans `assets/js/config.js`.
    - Tapis Clean : +225 07 67 84 51 47 (téléphone et WhatsApp) ; AG Nettoyage : +225 05 09 28 10 65 (Bingerville) ; e-mail commun : ak.services710@gmail.com.
    - Chaque page de pôle (barre du haut, bouton WhatsApp flottant) utilise le numéro du pôle, et le formulaire de devis envoie la demande au WhatsApp du pôle choisi.
-   - **À confirmer** : le groupe n'affiche pas de numéro sur Facebook. Les pages du groupe, le pôle Fin de chantier et les demandes « Plusieurs pôles » / « Autre domaine » utilisent provisoirement le numéro de Tapis Clean (`telephone` et `whatsapp` en tête de `config.js`).
+   - Le groupe n'a pas de numéro propre : sur les pages du groupe et de Fin de chantier, et pour les demandes « Plusieurs pôles » ou « Autre domaine », le site affiche les deux numéros et les boutons « WhatsApp » ou « Appeler » proposent de choisir entre Tapis Clean et AG Nettoyage (réglage `contactsGroupe` dans `config.js`).
    - La page Facebook de Tapis Clean affiche son WhatsApp à l'ancien format (+225 67 84 51 47) ; le site utilise le format à 10 chiffres (`2250767845147`). Vérifier que le bouton WhatsApp ouvre bien la bonne discussion.
    - Les numéros sont aussi écrits dans les fichiers HTML (pour les moteurs de recherche et les visiteurs sans JavaScript) : en cas de changement, les remplacer aussi dans les fichiers `.html`.
 2. **Pages Facebook** : `profile.php?id=61593900487984` (ALPES Group), `tapisclean710` (Tapis Clean) et `profile.php?id=61594031379506` (AG Nettoyage). Le pôle Fin de chantier n'a pas encore de page : il renvoie vers celle du groupe.

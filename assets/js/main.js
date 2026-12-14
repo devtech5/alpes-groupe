@@ -11,21 +11,34 @@
 
   /* ---------- 1. Coordonnées (depuis config.js) ---------- */
   // Un élément peut viser un pôle précis avec data-pole="tapis-clean" ;
-  // sinon, téléphone et WhatsApp suivent le pôle de la page (<body data-pole>),
-  // et à défaut les coordonnées générales du groupe.
+  // sinon, téléphone et WhatsApp suivent le pôle de la page (<body data-pole>).
+  // Sans numéro propre (pages du groupe, Fin de chantier), le visiteur choisit
+  // parmi les numéros du groupe (contactsGroupe).
   var POLES = C.poles || {};
   var PAGE_POLE = document.body.getAttribute("data-pole") || "";
+  var GROUP = (C.contactsGroupe || []).filter(function (k) { return POLES[k] && POLES[k].whatsapp; });
   function poleValue(pole, key) { return POLES[pole] && POLES[pole][key]; }
-  function pick(el, key) {
+  function ownPole(el) {
     var host = el.closest("[data-pole]");
-    var own = host && host !== document.body ? host.getAttribute("data-pole") : "";
+    return host && host !== document.body ? host.getAttribute("data-pole") : "";
+  }
+  // Pôle dont le numéro s'applique à l'élément, ou "" s'il faut proposer le choix
+  function numberPole(el, key) {
+    var own = ownPole(el);
+    if (own && poleValue(own, key)) return own;
+    if (poleValue(PAGE_POLE, key)) return PAGE_POLE;
+    return GROUP.length === 1 ? GROUP[0] : "";
+  }
+  function pick(el, key) {
+    var own = ownPole(el);
     if (own && poleValue(own, key)) return poleValue(own, key);
-    if ((key === "telephone" || key === "whatsapp") && poleValue(PAGE_POLE, key)) return poleValue(PAGE_POLE, key);
+    if (key === "telephone" || key === "whatsapp") return poleValue(numberPole(el, key) || GROUP[0], key);
     return C[key];
   }
   function waUrl(number, message) {
-    return "https://wa.me/" + onlyDigits(number || C.whatsapp) + (message ? "?text=" + encodeURIComponent(message) : "");
+    return "https://wa.me/" + onlyDigits(number) + (message ? "?text=" + encodeURIComponent(message) : "");
   }
+  function telUrl(number) { return "tel:+" + onlyDigits(number); }
 
   $$("[data-c]").forEach(function (el) {
     var val = pick(el, el.getAttribute("data-c"));
@@ -34,13 +47,93 @@
 
   $$("[data-link]").forEach(function (a) {
     var type = a.getAttribute("data-link");
-    if (type === "tel" && pick(a, "telephone")) a.href = "tel:+" + onlyDigits(pick(a, "telephone"));
+    if (type === "tel" && pick(a, "telephone")) a.href = telUrl(pick(a, "telephone"));
     if (type === "mail" && C.email) a.href = "mailto:" + C.email;
     if (type === "wa" && pick(a, "whatsapp")) a.href = waUrl(pick(a, "whatsapp"), a.getAttribute("data-msg"));
     if (type === "fb-groupe" && C.facebookGroupe) a.href = C.facebookGroupe;
     if (type === "fb-tapis" && C.facebookTapisClean) a.href = C.facebookTapisClean;
     if (type === "fb-ag" && C.facebookAgNettoyage) a.href = C.facebookAgNettoyage;
+    if ((type === "tel" || type === "wa") && GROUP.length > 1 && !numberPole(a, type === "tel" ? "telephone" : "whatsapp")) {
+      a.setAttribute("aria-haspopup", "dialog");
+      a.addEventListener("click", function (e) {
+        e.preventDefault();
+        openPicker(a, type, a.getAttribute("data-msg"));
+      });
+    }
   });
+
+  // Numéros du groupe : un lien WhatsApp ou téléphone par pôle
+  function groupLinks(type, message) {
+    return GROUP.map(function (k) {
+      var num = poleValue(k, type === "tel" ? "telephone" : "whatsapp");
+      return {
+        name: poleValue(k, "nom") || k,
+        logo: poleValue(k, "logo"),
+        number: poleValue(k, "telephone"),
+        href: type === "tel" ? telUrl(num) : waUrl(num, message)
+      };
+    });
+  }
+
+  // Petit menu « choisir un numéro » affiché sous (ou au-dessus de) l'élément cliqué
+  var picker = null;
+  var pickerFrom = null;
+  function closePicker(restoreFocus) {
+    if (!picker) return;
+    picker.parentNode.removeChild(picker);
+    picker = null;
+    if (restoreFocus && pickerFrom) pickerFrom.focus();
+    pickerFrom = null;
+  }
+  function openPicker(anchor, type, message) {
+    var again = picker && pickerFrom === anchor;
+    closePicker(false);
+    if (again) return;
+    pickerFrom = anchor;
+    picker = document.createElement("div");
+    picker.className = "picker";
+    picker.setAttribute("role", "dialog");
+    picker.setAttribute("aria-label", type === "tel" ? "Choisir le numéro à appeler" : "Choisir le numéro WhatsApp");
+    var title = document.createElement("p");
+    title.className = "picker__title";
+    title.textContent = type === "tel" ? "Appeler :" : "Écrire sur WhatsApp à :";
+    picker.appendChild(title);
+    groupLinks(type, message).forEach(function (o) {
+      var a = document.createElement("a");
+      a.className = "picker__opt";
+      a.href = o.href;
+      if (type === "wa") { a.target = "_blank"; a.rel = "noopener"; }
+      if (o.logo) {
+        var img = document.createElement("img");
+        img.src = o.logo; img.alt = ""; img.width = 36; img.height = 36;
+        a.appendChild(img);
+      }
+      var txt = document.createElement("span");
+      var strong = document.createElement("strong");
+      strong.textContent = o.name;
+      var small = document.createElement("small");
+      small.textContent = o.number;
+      txt.appendChild(strong);
+      txt.appendChild(small);
+      a.appendChild(txt);
+      a.addEventListener("click", function () { closePicker(false); });
+      picker.appendChild(a);
+    });
+    document.body.appendChild(picker);
+    var r = anchor.getBoundingClientRect();
+    var w = picker.offsetWidth, h = picker.offsetHeight;
+    var below = window.innerHeight - r.bottom > h + 16;
+    picker.style.top = (below ? r.bottom + 8 : Math.max(8, r.top - h - 8)) + "px";
+    picker.style.left = Math.min(Math.max(8, r.left + r.width / 2 - w / 2), window.innerWidth - w - 8) + "px";
+    var first = picker.querySelector("a");
+    if (first) first.focus();
+  }
+  document.addEventListener("click", function (e) {
+    if (picker && !picker.contains(e.target) && pickerFrom && !pickerFrom.contains(e.target)) closePicker(false);
+  });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") closePicker(true); });
+  window.addEventListener("scroll", function () { closePicker(false); }, { passive: true });
+  window.addEventListener("resize", function () { closePicker(false); });
 
   $$("[data-year]").forEach(function (el) { el.textContent = new Date().getFullYear(); });
 
@@ -256,9 +349,11 @@
 
     // Correspondance entre le choix du formulaire et les pôles de config.js
     var POLE_KEYS = { "Tapis Clean": "tapis-clean", "AG Nettoyage": "ag-nettoyage", "Fin de chantier": "fin-de-chantier" };
+    // Numéro WhatsApp du pôle choisi, ou "" s'il faut laisser choisir parmi les numéros du groupe
     function formWhatsapp() {
       var pole = $("input[name='pole']:checked", form);
-      return (pole && poleValue(POLE_KEYS[pole.value], "whatsapp")) || C.whatsapp;
+      var own = pole && poleValue(POLE_KEYS[pole.value], "whatsapp");
+      return own || (GROUP.length === 1 ? poleValue(GROUP[0], "whatsapp") : "");
     }
 
     function buildMessage() {
@@ -282,9 +377,9 @@
 
     // Affiche un message ; avec un lien de secours si l'ouverture automatique
     // est bloquée (bloqueur de fenêtres, navigateur intégré, etc.).
-    function showStatus(text, isError, link) {
+    function showStatus(text, isError, links) {
       status.textContent = text;
-      if (link) {
+      [].concat(links || []).forEach(function (link) {
         var a = document.createElement("a");
         a.href = link.href;
         a.textContent = link.label;
@@ -293,7 +388,7 @@
         a.className = "form-status__link";
         status.appendChild(document.createTextNode(" "));
         status.appendChild(a);
-      }
+      });
       status.classList.add("is-visible");
       status.classList.toggle("is-error", !!isError);
     }
@@ -315,7 +410,13 @@
         showStatus("Votre demande est prête dans votre messagerie : il ne vous reste plus qu'à l'envoyer à " + (C.email || "notre adresse") + ". Rien ne s'ouvre ?",
           false, { href: mail, label: "Ouvrir ma messagerie" });
       } else {
-        var url = waUrl(formWhatsapp(), msg);
+        var number = formWhatsapp();
+        if (!number) {
+          showStatus("Votre demande est prête. Choisissez le numéro WhatsApp auquel l'envoyer :", false,
+            groupLinks("wa", msg).map(function (o) { return { href: o.href, label: o.name + " (" + o.number + ")" }; }));
+          return;
+        }
+        var url = waUrl(number, msg);
         try { window.open(url, "_blank", "noopener"); } catch (err) { /* idem */ }
         showStatus("Votre demande est prête dans WhatsApp : il ne vous reste plus qu'à l'envoyer. Rien ne s'ouvre ?",
           false, { href: url, label: "Ouvrir WhatsApp" });
