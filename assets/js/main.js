@@ -1,0 +1,264 @@
+/* ==========================================================================
+   ALPES GROUP — Scripts du site
+   ========================================================================== */
+(function () {
+  "use strict";
+
+  var C = window.ALPES_CONFIG || {};
+  var $ = function (sel, ctx) { return (ctx || document).querySelector(sel); };
+  var $$ = function (sel, ctx) { return Array.prototype.slice.call((ctx || document).querySelectorAll(sel)); };
+  var onlyDigits = function (s) { return String(s || "").replace(/\D/g, ""); };
+
+  /* ---------- 1. Coordonnées (depuis config.js) ---------- */
+  function waUrl(message) {
+    var num = onlyDigits(C.whatsapp);
+    return "https://wa.me/" + num + (message ? "?text=" + encodeURIComponent(message) : "");
+  }
+
+  $$("[data-c]").forEach(function (el) {
+    var key = el.getAttribute("data-c");
+    if (C[key]) el.textContent = C[key];
+  });
+
+  $$("[data-link]").forEach(function (a) {
+    var type = a.getAttribute("data-link");
+    if (type === "tel" && C.telephone) a.href = "tel:+" + onlyDigits(C.telephone);
+    if (type === "mail" && C.email) a.href = "mailto:" + C.email;
+    if (type === "wa" && C.whatsapp) a.href = waUrl(a.getAttribute("data-msg"));
+    if (type === "fb-tapis" && C.facebookTapisClean) a.href = C.facebookTapisClean;
+    if (type === "fb-ag" && C.facebookAgNettoyage) a.href = C.facebookAgNettoyage;
+  });
+
+  $$("[data-year]").forEach(function (el) { el.textContent = new Date().getFullYear(); });
+
+  /* ---------- 2. En-tête fixe + retour en haut ---------- */
+  var header = $(".header");
+  var toTop = $(".to-top");
+  function onScroll() {
+    var y = window.pageYOffset || document.documentElement.scrollTop;
+    if (header) header.classList.toggle("is-fixed", y > 150);
+    if (toTop) toTop.classList.toggle("is-visible", y > 700);
+  }
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+  if (toTop) toTop.addEventListener("click", function () { window.scrollTo({ top: 0, behavior: "smooth" }); });
+
+  /* ---------- 3. Menu mobile ---------- */
+  var burger = $(".burger");
+  var nav = $("#nav");
+  var backdrop = $(".backdrop");
+  function setNav(open) {
+    if (!burger || !nav) return;
+    burger.setAttribute("aria-expanded", String(open));
+    burger.setAttribute("aria-label", open ? "Fermer le menu" : "Ouvrir le menu");
+    nav.classList.toggle("is-open", open);
+    if (backdrop) backdrop.classList.toggle("is-visible", open);
+    document.body.classList.toggle("nav-open", open);
+  }
+  if (burger) burger.addEventListener("click", function () { setNav(burger.getAttribute("aria-expanded") !== "true"); });
+  if (backdrop) backdrop.addEventListener("click", function () { setNav(false); });
+  if (nav) $$("a", nav).forEach(function (a) { a.addEventListener("click", function () { setNav(false); }); });
+  window.addEventListener("resize", function () { if (window.innerWidth > 1080) setNav(false); });
+
+  /* ---------- 4. Sous-menu « Nos pôles » ---------- */
+  var ddBtn = $(".nav__ddbtn");
+  var dd = ddBtn ? ddBtn.closest(".nav__dd") : null;
+  function setDd(open) {
+    if (!dd) return;
+    dd.classList.toggle("is-open", open);
+    ddBtn.setAttribute("aria-expanded", String(open));
+  }
+  if (ddBtn) {
+    ddBtn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      setDd(!dd.classList.contains("is-open"));
+    });
+    document.addEventListener("click", function (e) { if (!dd.contains(e.target)) setDd(false); });
+  }
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") { setNav(false); setDd(false); }
+  });
+
+  /* ---------- 5. Apparition au défilement ---------- */
+  var reveals = $$(".reveal");
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-in");
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: "0px 0px -40px 0px" });
+    reveals.forEach(function (el) { io.observe(el); });
+  } else {
+    reveals.forEach(function (el) { el.classList.add("is-in"); });
+  }
+
+  /* ---------- 6. Comparateur avant / après ---------- */
+  $$(".ba").forEach(function (ba) {
+    var range = $(".ba__range", ba);
+    var dragging = false;
+    function set(p) {
+      p = Math.max(0, Math.min(100, p));
+      ba.style.setProperty("--pos", p + "%");
+      if (range) range.value = Math.round(p);
+    }
+    function fromEvent(e) {
+      var r = ba.getBoundingClientRect();
+      set(((e.clientX - r.left) / r.width) * 100);
+    }
+    ba.addEventListener("pointerdown", function (e) {
+      dragging = true;
+      if (ba.setPointerCapture) ba.setPointerCapture(e.pointerId);
+      fromEvent(e);
+    });
+    ba.addEventListener("pointermove", function (e) { if (dragging) fromEvent(e); });
+    ["pointerup", "pointercancel", "lostpointercapture"].forEach(function (t) {
+      ba.addEventListener(t, function () { dragging = false; });
+    });
+    if (range) range.addEventListener("input", function () { set(+range.value); });
+  });
+
+  /* ---------- 7. Formulaire de devis ---------- */
+  var form = $("#devis-form");
+  if (form) {
+    var SERVICES = {
+      "Tapis Clean": [
+        "Lavage de tapis",
+        "Nettoyage de moquette",
+        "Nettoyage de canapé / salon",
+        "Nettoyage de matelas",
+        "Détachage / désodorisation",
+        "Autre demande"
+      ],
+      "AG Nettoyage": [
+        "Nettoyage de bureaux",
+        "Nettoyage de domicile / villa",
+        "Nettoyage après chantier",
+        "Nettoyage de vitres",
+        "Grand ménage / remise en état",
+        "Contrat d'entretien régulier",
+        "Autre demande"
+      ]
+    };
+    var select = $("#f-service", form);
+    var status = $(".form-status", form);
+
+    function fillServices(pole) {
+      var current = select.value;
+      select.innerHTML = "";
+      var ph = document.createElement("option");
+      ph.value = "";
+      ph.textContent = pole ? "Choisissez une prestation" : "Choisissez d'abord un pôle";
+      select.appendChild(ph);
+      var groups = pole === "Les deux pôles" ? ["Tapis Clean", "AG Nettoyage"] : (SERVICES[pole] ? [pole] : []);
+      groups.forEach(function (g) {
+        var parent = select;
+        if (groups.length > 1) {
+          parent = document.createElement("optgroup");
+          parent.label = g;
+          select.appendChild(parent);
+        }
+        SERVICES[g].forEach(function (s) {
+          var o = document.createElement("option");
+          o.value = groups.length > 1 ? g + " : " + s : s;
+          o.textContent = s;
+          parent.appendChild(o);
+        });
+      });
+      select.disabled = !groups.length;
+      if (current) select.value = current;
+    }
+
+    $$("input[name='pole']", form).forEach(function (r) {
+      r.addEventListener("change", function () {
+        fillServices(r.value);
+        $("#field-pole").classList.remove("is-invalid");
+      });
+    });
+
+    // Pré-sélection via l'URL : contact.html?pole=tapis-clean | ag-nettoyage
+    var param = new URLSearchParams(window.location.search).get("pole");
+    var map = { "tapis-clean": "Tapis Clean", "ag-nettoyage": "AG Nettoyage", "les-deux": "Les deux pôles" };
+    var pre = map[param];
+    if (pre) {
+      var radio = $("input[name='pole'][value='" + pre + "']", form);
+      if (radio) radio.checked = true;
+    }
+    var checked = $("input[name='pole']:checked", form);
+    fillServices(checked ? checked.value : "");
+
+    $$("input, select, textarea", form).forEach(function (el) {
+      el.addEventListener("input", function () {
+        var f = el.closest(".field");
+        if (f) f.classList.remove("is-invalid");
+      });
+    });
+
+    function validate() {
+      var ok = true;
+      var nom = $("#f-nom", form);
+      var tel = $("#f-tel", form);
+      var email = $("#f-email", form);
+      var pole = $("input[name='pole']:checked", form);
+      function flag(el, bad) {
+        el.classList.toggle("is-invalid", bad);
+        if (bad) ok = false;
+      }
+      flag(nom.closest(".field"), nom.value.trim().length < 2);
+      flag(tel.closest(".field"), onlyDigits(tel.value).length < 8);
+      flag(email.closest(".field"), email.value.trim() !== "" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim()));
+      flag($("#field-pole"), !pole);
+      if (!ok) {
+        var first = $(".is-invalid input, .is-invalid select", form);
+        if (first) first.focus();
+      }
+      return ok;
+    }
+
+    function buildMessage() {
+      var v = function (id) { var el = $(id, form); return el ? el.value.trim() : ""; };
+      var pole = $("input[name='pole']:checked", form);
+      var lines = [
+        "Bonjour ALPES GROUP, je souhaite obtenir un devis.",
+        "",
+        "• Nom : " + v("#f-nom"),
+        "• Téléphone : " + v("#f-tel")
+      ];
+      if (v("#f-email")) lines.push("• E-mail : " + v("#f-email"));
+      lines.push("• Pôle : " + (pole ? pole.value : ""));
+      if (v("#f-service")) lines.push("• Prestation : " + v("#f-service"));
+      if (v("#f-lieu")) lines.push("• Lieu d'intervention : " + v("#f-lieu"));
+      if (v("#f-date")) lines.push("• Date souhaitée : " + v("#f-date"));
+      if (v("#f-message")) { lines.push(""); lines.push("Message : " + v("#f-message")); }
+      return lines.join("\n");
+    }
+
+    function showStatus(text, isError) {
+      status.textContent = text;
+      status.classList.add("is-visible");
+      status.classList.toggle("is-error", !!isError);
+    }
+
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      if (!validate()) {
+        showStatus("Merci de compléter les champs obligatoires signalés en rouge.", true);
+        return;
+      }
+      var via = (e.submitter && e.submitter.value) || "whatsapp";
+      var msg = buildMessage();
+      if (via === "email") {
+        var pole = $("input[name='pole']:checked", form).value;
+        window.location.href = "mailto:" + (C.email || "") +
+          "?subject=" + encodeURIComponent("Demande de devis – " + pole) +
+          "&body=" + encodeURIComponent(msg);
+        showStatus("Votre messagerie s'ouvre avec votre demande pré-remplie : il ne vous reste plus qu'à l'envoyer.");
+      } else {
+        window.open(waUrl(msg), "_blank", "noopener");
+        showStatus("WhatsApp s'ouvre avec votre demande pré-remplie : il ne vous reste plus qu'à l'envoyer.");
+      }
+    });
+  }
+})();

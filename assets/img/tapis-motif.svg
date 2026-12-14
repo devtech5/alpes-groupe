@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <pattern id="border" width="40" height="40" patternUnits="userSpaceOnUse">
+      <rect width="40" height="40" fill="#1f2f5c"/>
+      <path d="M20 4 L36 20 L20 36 L4 20 Z" fill="#e2b04a"/>
+      <path d="M20 12 L28 20 L20 28 L12 20 Z" fill="#b3263a"/>
+      <circle cx="20" cy="20" r="2.5" fill="#f3e3c3"/>
+    </pattern>
+    <pattern id="field" width="64" height="64" patternUnits="userSpaceOnUse">
+      <rect width="64" height="64" fill="#a8233a"/>
+      <path d="M0 32 L32 0 L64 32 L32 64 Z" fill="none" stroke="#c9404f" stroke-width="2"/>
+      <circle cx="32" cy="32" r="5" fill="#f1dfb8" opacity=".6"/>
+      <circle cx="0" cy="0" r="4" fill="#e2b04a" opacity=".55"/>
+      <circle cx="64" cy="0" r="4" fill="#e2b04a" opacity=".55"/>
+      <circle cx="0" cy="64" r="4" fill="#e2b04a" opacity=".55"/>
+      <circle cx="64" cy="64" r="4" fill="#e2b04a" opacity=".55"/>
+    </pattern>
+    <radialGradient id="sheen" cx=".35" cy=".3" r=".9">
+      <stop offset="0" stop-color="#fff" stop-opacity=".18"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="500" fill="#d9d2c4"/>
+  <g stroke="#f1e6cc" stroke-width="3" stroke-linecap="round">
+    <path d="M4 40H34M4 55H34M4 70H34M4 85H34M4 100H34M4 115H34M4 130H34M4 145H34M4 160H34M4 175H34M4 190H34M4 205H34M4 220H34M4 235H34M4 250H34M4 265H34M4 280H34M4 295H34M4 310H34M4 325H34M4 340H34M4 355H34M4 370H34M4 385H34M4 400H34M4 415H34M4 430H34M4 445H34M4 460H34"/>
+    <path d="M766 40H796M766 55H796M766 70H796M766 85H796M766 100H796M766 115H796M766 130H796M766 145H796M766 160H796M766 175H796M766 190H796M766 205H796M766 220H796M766 235H796M766 250H796M766 265H796M766 280H796M766 295H796M766 310H796M766 325H796M766 340H796M766 355H796M766 370H796M766 385H796M766 400H796M766 415H796M766 430H796M766 445H796M766 460H796"/>
+  </g>
+  <rect x="30" y="24" width="740" height="452" rx="6" fill="url(#border)"/>
+  <rect x="68" y="62" width="664" height="376" fill="#f1dfb8"/>
+  <rect x="76" y="70" width="648" height="360" fill="url(#field)"/>
+  <g fill="#1f2f5c" stroke="#e2b04a" stroke-width="3">
+    <path d="M76 70 H206 L76 170 Z"/>
+    <path d="M724 70 H594 L724 170 Z"/>
+    <path d="M76 430 H206 L76 330 Z"/>
+    <path d="M724 430 H594 L724 330 Z"/>
+  </g>
+  <path d="M400 104 L582 250 L400 396 L218 250 Z" fill="#1f2f5c" stroke="#e2b04a" stroke-width="4"/>
+  <path d="M400 140 L537 250 L400 360 L263 250 Z" fill="#e2b04a"/>
+  <path d="M400 172 L497 250 L400 328 L303 250 Z" fill="#a8233a"/>
+  <path d="M400 204 L457 250 L400 296 L343 250 Z" fill="#1f2f5c"/>
+  <circle cx="400" cy="250" r="22" fill="#f1dfb8"/>
+  <circle cx="400" cy="250" r="10" fill="#b3263a"/>
+  <g fill="#f1dfb8">
+    <circle cx="400" cy="124" r="6"/><circle cx="400" cy="376" r="6"/>
+    <circle cx="240" cy="250" r="6"/><circle cx="560" cy="250" r="6"/>
+  </g>
+  <rect width="800" height="500" fill="url(#sheen)"/>
+</svg>
