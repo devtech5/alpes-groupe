@@ -843,6 +843,7 @@ fieldset.field { margin: 0; padding: 0; border: 0; min-width: 0; }
 .form-status { display: none; margin-top: 18px; padding: 14px 18px; border-radius: 14px; background: #e9fbf0; color: #136c3a; font-weight: 600; font-size: .93rem; }
 .form-status.is-visible { display: block; }
 .form-status.is-error { background: #fdecef; color: #a3173a; }
+.form-status__link { color: inherit; font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }
 
 .info-cards { display: grid; gap: 14px; }
 .info-card { display: flex; align-items: flex-start; gap: 16px; padding: 22px; border-radius: 20px; background: #fff; border: 1px solid var(--line); transition: box-shadow .3s, border-color .3s; }

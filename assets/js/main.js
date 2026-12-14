@@ -235,8 +235,20 @@
       return lines.join("\n");
     }
 
-    function showStatus(text, isError) {
+    // Affiche un message ; avec un lien de secours si l'ouverture automatique
+    // est bloquée (bloqueur de fenêtres, navigateur intégré, etc.).
+    function showStatus(text, isError, link) {
       status.textContent = text;
+      if (link) {
+        var a = document.createElement("a");
+        a.href = link.href;
+        a.textContent = link.label;
+        a.target = "_blank";
+        a.rel = "noopener";
+        a.className = "form-status__link";
+        status.appendChild(document.createTextNode(" "));
+        status.appendChild(a);
+      }
       status.classList.add("is-visible");
       status.classList.toggle("is-error", !!isError);
     }
@@ -251,13 +263,17 @@
       var msg = buildMessage();
       if (via === "email") {
         var pole = $("input[name='pole']:checked", form).value;
-        window.location.href = "mailto:" + (C.email || "") +
+        var mail = "mailto:" + (C.email || "") +
           "?subject=" + encodeURIComponent("Demande de devis – " + pole) +
           "&body=" + encodeURIComponent(msg);
-        showStatus("Votre messagerie s'ouvre avec votre demande pré-remplie : il ne vous reste plus qu'à l'envoyer.");
+        try { window.location.href = mail; } catch (err) { /* ouverture bloquée : le lien ci-dessous prend le relais */ }
+        showStatus("Votre demande est prête dans votre messagerie : il ne vous reste plus qu'à l'envoyer à " + (C.email || "notre adresse") + ". Rien ne s'ouvre ?",
+          false, { href: mail, label: "Ouvrir ma messagerie" });
       } else {
-        window.open(waUrl(msg), "_blank", "noopener");
-        showStatus("WhatsApp s'ouvre avec votre demande pré-remplie : il ne vous reste plus qu'à l'envoyer.");
+        var url = waUrl(msg);
+        try { window.open(url, "_blank", "noopener"); } catch (err) { /* idem */ }
+        showStatus("Votre demande est prête dans WhatsApp : il ne vous reste plus qu'à l'envoyer. Rien ne s'ouvre ?",
+          false, { href: url, label: "Ouvrir WhatsApp" });
       }
     });
   }
