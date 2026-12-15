@@ -8,8 +8,11 @@ export function pageMeta({ title, description, path }: { title: string; descript
   return {
     title: { absolute: title },
     description,
-    alternates: { canonical: url },
+    alternates: { canonical: url, types: { "text/markdown": SITE.url + mdPath(path) } },
     openGraph: { type: "website", siteName: SITE.nom, locale: "fr_FR", title, description, url, images: [image] },
     twitter: { card: "summary_large_image", title, description, images: [image.url] },
   };
 }
+
+/** Version Markdown d'une page : « / » → « /index.md », « /groupe/ » → « /groupe.md ». */
+export const mdPath = (path: string) => (path === "/" ? "/index.md" : path.replace(/\/$/, "") + ".md");

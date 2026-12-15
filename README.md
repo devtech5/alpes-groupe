@@ -54,7 +54,13 @@ app/
   contact/page.tsx      Formulaire de devis et coordonnées
   not-found.tsx         Page 404
   icon.svg              Favicon
-  sitemap.ts, robots.ts Plan du site et consignes pour les moteurs de recherche
+  mentions-legales/page.tsx  Mentions légales et conditions d'utilisation
+  sitemap.ts            Plan du site (dates de modification tirées de git)
+  robots.txt/route.ts   Consignes pour les robots, avec la ligne Content-Signal
+  llms.txt/route.ts     Résumé du site pour les IA (llms.txt)
+  [doc]/route.ts        Versions Markdown des pages : /index.md, /groupe.md…
+  mcp/route.ts          Serveur MCP (outils pour agents IA), en hébergement Node.js
+  .well-known/mcp/server-card.json/route.ts  Carte du serveur MCP
 components/
   Header.tsx            Bandeau du haut, menu, sous-menu « Nos pôles », menu mobile
   Footer.tsx            Pied de page
@@ -63,6 +69,8 @@ components/
   BeforeAfter.tsx       Comparateur avant / après
   Floating.tsx          Bouton WhatsApp flottant et retour en haut
   Reveal.tsx            Apparition des blocs au défilement
+  JsonLd.tsx            Données structurées schema.org (JSON-LD)
+  WebMcp.tsx            Outils WebMCP proposés aux agents IA du navigateur
   ScrollCue.tsx         Bouton « Défiler » des bannières
   Decor.tsx             Montagnes et bulles des bannières
   Icon.tsx              Icônes
@@ -70,6 +78,10 @@ lib/
   site.ts               Coordonnées : téléphones, WhatsApp, e-mail, adresse, horaires, pages Facebook
   meta.ts               Titres et balises de partage
   images.ts             Images du site
+  agent.ts              Prestations et outils pour agents IA (WebMCP, MCP)
+  markdown.ts           Textes des versions Markdown des pages
+  schema.ts             Graphe JSON-LD : groupe, pôles, site
+  pages.ts              Liste des pages (plan du site, llms.txt, en-têtes)
 assets/img/             Logos et illustrations
 public/img/og-image.png Image de partage (Facebook, WhatsApp…)
 public/.htaccess        Réglages du serveur Apache / LiteSpeed (Hostinger)
@@ -122,7 +134,23 @@ L'adresse publique utilisée dans les balises de partage et le plan du site est 
 3. **Logos** : les logos de Tapis Clean et d'AG Nettoyage (`assets/img/*-logo.webp`) sont extraits des photos de profil Facebook (360 × 360 px, recadrés en cercle). Pour une meilleure netteté, les remplacer par les fichiers d'origine en conservant les mêmes noms. Le logo du groupe (`alpes-mark.svg`, `app/icon.svg`) et celui de Fin de chantier (`fin-de-chantier-mark.svg`) sont des créations provisoires.
 4. **Photos** : le comparateur avant/après (`components/BeforeAfter.tsx`) utilise une illustration (`assets/img/tapis-motif.svg`). Pour de vraies photos, ajouter par exemple `avant.jpg` et `apres.jpg` dans `assets/img/`, les déclarer dans `lib/images.ts`, puis les utiliser dans le composant (supprimer alors le calque `.ba__dirt` et le filtre CSS `.ba__before img`, qui simulent la saleté).
 5. **Tarif Tapis Clean** : le site reprend la mention de la page Facebook, « Lavage à 10 000 FCFA, ramassage et livraison gratuits ». Préciser si ce prix dépend de la taille du tapis.
-6. **Textes** : les textes de présentation, valeurs, prestations, formules, phases et FAQ sont des propositions rédigées à partir de l'activité des pôles. Les relire et les ajuster dans les fichiers `app/*/page.tsx`. Les domaines hors entretien n'ont qu'une description courte, à compléter.
+6. **Mentions légales** (`app/mentions-legales/page.tsx`) : ajouter la forme juridique, le numéro RCCM, le siège exact et le nom du responsable de publication, et vérifier l'hébergeur.
+7. **Textes** : les textes de présentation, valeurs, prestations, formules, phases et FAQ sont des propositions rédigées à partir de l'activité des pôles. Les relire et les ajuster dans les fichiers `app/*/page.tsx`. Les domaines hors entretien n'ont qu'une description courte, à compléter.
+
+## Agents IA
+
+Le site se décrit aux moteurs de recherche et aux assistants d'IA :
+
+- **JSON-LD** (schema.org) sur chaque page : `Organization` pour le groupe (avec ses pages Facebook en `sameAs`), `LocalBusiness` pour chaque pôle et ses prestations, `WebSite`, `WebPage` et `FAQPage` (`lib/schema.ts`).
+- **llms.txt** et une **version Markdown** de chaque page (`/index.md`, `/groupe.md`…), servie aussi à la place du HTML quand le client envoie `Accept: text/markdown`. Les textes Markdown résument ceux des pages : les mettre à jour dans `lib/markdown.ts` quand une page change.
+- **En-tête `Link`** sur chaque page, vers sa version Markdown, `llms.txt` et la carte du serveur MCP.
+- **Outils pour agents** : `get_contact_info`, `list_services` et `prepare_quote_request` (prépare une demande de devis et renvoie les liens WhatsApp / e-mail, sans rien envoyer). Ils sont proposés dans le navigateur par **WebMCP** (`navigator.modelContext`, et le formulaire de devis est annoté `toolname="request_quote"`), et par un **serveur MCP** sur `/mcp/`, décrit par `/.well-known/mcp/server-card.json`.
+- **robots.txt** déclare `Content-Signal: search=yes, ai-input=yes, ai-train=no` : indexation et réponses des IA autorisées, entraînement de modèles refusé. Pour changer ce choix : `app/robots.txt/route.ts`.
+
+Selon l'hébergement :
+
+- **Hostinger (Node.js)** : tout fonctionne, y compris le serveur MCP. Les en-têtes `Link` et la négociation Markdown viennent de `next.config.ts`. Pour reproduire ce mode en local : `NEXT_OUTPUT=standalone npm run build`.
+- **Export statique** (dossier `out/`) : le serveur MCP n'existe pas (il faut un serveur Node.js) ; les en-têtes et la négociation Markdown viennent de `.htaccess` (Apache / LiteSpeed). La compilation affiche alors un avertissement sans conséquence : « Specified "headers" will not automatically work with "output: export" ».
 
 ## Formulaire de devis
 

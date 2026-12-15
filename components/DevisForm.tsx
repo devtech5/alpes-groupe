@@ -58,6 +58,9 @@ const POLE_KEYS: Record<string, PoleKey> = {
   "Fin de chantier": "fin-de-chantier",
 };
 
+/** Envoi déclenché par un agent IA (WebMCP déclaratif). */
+type AgentSubmitEvent = SubmitEvent & { agentInvoked?: boolean; respondWith?: (p: Promise<unknown>) => void };
+
 type Status = { text: string; error?: boolean; links?: { href: string; label: string }[] };
 type Field = "nom" | "tel" | "email" | "pole";
 
@@ -122,8 +125,19 @@ export function DevisForm() {
       setStatus({ text: "Merci de compléter les champs obligatoires signalés en rouge.", error: true });
       return;
     }
-    const submitter = (e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null;
+    const native = e.nativeEvent as AgentSubmitEvent;
+    const submitter = native.submitter as HTMLButtonElement | null;
     const msg = message(v);
+
+    // Envoi par un agent (WebMCP) : on renvoie le message et les liens, sans ouvrir de fenêtre.
+    if (native.agentInvoked && native.respondWith) {
+      const target = numberPole("wa", POLE_KEYS[pole]);
+      const whatsapp = target ? [waHref(POLES[target].whatsapp, msg)] : groupNumbers("wa", msg).map((o) => o.href);
+      const email = `mailto:${SITE.email}?subject=${encodeURIComponent("Demande de devis – " + pole)}&body=${encodeURIComponent(msg)}`;
+      native.respondWith(Promise.resolve({ message: msg, whatsapp, email, note: "Ouvrir un lien et appuyer sur « Envoyer » pour transmettre la demande." }));
+      setStatus({ text: "Votre demande est prête. Ouvrez WhatsApp ou votre messagerie pour l'envoyer :", links: whatsapp.map((href) => ({ href, label: "WhatsApp" })).concat([{ href: email, label: "E-mail" }]) });
+      return;
+    }
 
     if (submitter?.value === "email") {
       const mail = `mailto:${SITE.email}?subject=${encodeURIComponent("Demande de devis – " + pole)}&body=${encodeURIComponent(msg)}`;
@@ -152,21 +166,28 @@ export function DevisForm() {
   }
 
   return (
-    <form id="devis-form" ref={form} noValidate onSubmit={onSubmit}>
+    <form
+      id="devis-form"
+      ref={form}
+      noValidate
+      onSubmit={onSubmit}
+      toolname="request_quote"
+      tooldescription="Prépare une demande de devis gratuit auprès d'ALPES GROUP (Tapis Clean, AG Nettoyage, Fin de chantier) et l'ouvre dans WhatsApp ou dans la messagerie e-mail, où la personne confirme l'envoi."
+    >
       <div className="form-grid">
         <div className={cls("field", "nom")}>
           <label htmlFor="f-nom">Nom complet <span className="req">*</span></label>
-          <input id="f-nom" name="nom" type="text" autoComplete="name" required placeholder="Votre nom et prénom" onInput={() => clear("nom")} />
+          <input id="f-nom" name="nom" toolparamdescription="Nom complet du demandeur" type="text" autoComplete="name" required placeholder="Votre nom et prénom" onInput={() => clear("nom")} />
           <span className="field__err">Merci d&apos;indiquer votre nom.</span>
         </div>
         <div className={cls("field", "tel")}>
           <label htmlFor="f-tel">Téléphone <span className="req">*</span></label>
-          <input id="f-tel" name="telephone" type="tel" autoComplete="tel" required placeholder="+225 …" onInput={() => clear("tel")} />
+          <input id="f-tel" name="telephone" toolparamdescription="Numéro de téléphone, format international (+225…)" type="tel" autoComplete="tel" required placeholder="+225 …" onInput={() => clear("tel")} />
           <span className="field__err">Merci d&apos;indiquer un numéro valide.</span>
         </div>
         <div className={cls("field field--full", "email")}>
           <label htmlFor="f-email">E-mail</label>
-          <input id="f-email" name="email" type="email" autoComplete="email" placeholder="vous@exemple.com" onInput={() => clear("email")} />
+          <input id="f-email" name="email" toolparamdescription="Adresse e-mail (facultative)" type="email" autoComplete="email" placeholder="vous@exemple.com" onInput={() => clear("email")} />
           <span className="field__err">Cette adresse e-mail ne semble pas valide.</span>
         </div>
 
@@ -178,6 +199,7 @@ export function DevisForm() {
                 <input
                   type="radio"
                   name="pole"
+                  toolparamdescription="Pôle concerné : Tapis Clean, AG Nettoyage, Fin de chantier, Plusieurs pôles ou Autre domaine"
                   value={c.value}
                   checked={pole === c.value}
                   onChange={() => { setPole(c.value); setService(""); clear("pole"); }}
@@ -200,7 +222,7 @@ export function DevisForm() {
 
         <div className="field">
           <label htmlFor="f-service">Prestation souhaitée</label>
-          <select id="f-service" name="service" disabled={!groups.length} value={service} onChange={(e) => setService(e.target.value)}>
+          <select id="f-service" name="service" toolparamdescription="Prestation souhaitée (dépend du pôle choisi)" disabled={!groups.length} value={service} onChange={(e) => setService(e.target.value)}>
             <option value="">
               {pole ? (pole === "Autre domaine" ? "Choisissez un domaine" : "Choisissez une prestation") : "Choisissez d'abord un pôle"}
             </option>
@@ -215,15 +237,15 @@ export function DevisForm() {
         </div>
         <div className="field">
           <label htmlFor="f-date">Date souhaitée</label>
-          <input id="f-date" name="date" type="date" />
+          <input id="f-date" name="date" toolparamdescription="Date souhaitée" type="date" />
         </div>
         <div className="field field--full">
           <label htmlFor="f-lieu">Lieu d&apos;intervention</label>
-          <input id="f-lieu" name="lieu" type="text" autoComplete="address-level2" placeholder="Commune, quartier" />
+          <input id="f-lieu" name="lieu" toolparamdescription="Lieu d'intervention : commune, quartier" type="text" autoComplete="address-level2" placeholder="Commune, quartier" />
         </div>
         <div className="field field--full">
           <label htmlFor="f-message">Votre message</label>
-          <textarea id="f-message" name="message" placeholder="Dimensions du tapis, surface à nettoyer, fréquence souhaitée, contraintes d'horaires…" />
+          <textarea id="f-message" name="message" toolparamdescription="Détails du besoin : dimensions, surface, fréquence, horaires" placeholder="Dimensions du tapis, surface à nettoyer, fréquence souhaitée, contraintes d'horaires…" />
         </div>
       </div>
 
